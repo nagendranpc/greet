@@ -44,6 +44,7 @@ body {
     radial-gradient(circle at 50% 50%, rgba(255, 42, 109, 0.1) 0%, transparent 50%);
   color: var(--text-main);
   min-height: 100vh;
+  min-height: 100dvh; /* stable on Android/iOS when browser chrome shows/hides */
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
@@ -199,9 +200,9 @@ body {
 }
 
 .phone-frame-wrapper {
-  width: 100%;
-  max-width: 320px;
-  aspect-ratio: 9/16;
+  width: min(320px, 85vw);
+  aspect-ratio: 9 / 16;
+  max-height: 70dvh;
   height: auto;
   border-radius: 36px;
   padding: 10px;
@@ -210,7 +211,7 @@ body {
   transition: all var(--transition-normal);
   position: relative;
 }
-.phone-frame-wrapper.landscape { width: 100%; max-width: 540px; aspect-ratio: 16/9; }
+.phone-frame-wrapper.landscape { width: min(540px, 90vw); aspect-ratio: 16 / 9; max-height: 60dvh; }
 
 .phone-screen {
   width: 100%; height: 100%; border-radius: 28px; overflow: hidden; position: relative;
@@ -470,13 +471,14 @@ body {
 
 .player-stage-container {
   width: 100%;
-  aspect-ratio: 9/16;
-  max-height: calc(100vh - 120px);
+  aspect-ratio: 9 / 16;
+  max-height: 75dvh;
   border-radius: 28px;
   overflow: hidden;
   position: relative;
   background: #10111a;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 40px var(--primary-glow);
+  margin: 0 auto;
 }
 
 .player-progress-bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 20; }
@@ -539,32 +541,57 @@ body {
 /* Responsive Mobile Rules */
 @media (max-width: 1080px) {
   .app-header {
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-    padding: 8px;
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: center !important;
+    padding: 10px !important;
   }
   .header-actions {
-    width: 100%;
-    justify-content: center;
+    width: 100% !important;
+    justify-content: center !important;
+    gap: 8px !important;
   }
   .logo-text h1 {
-    font-size: 18px;
+    font-size: 18px !important;
   }
-  .nav-tabs { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-  .studio-grid { grid-template-columns: 1fr; display: flex; flex-direction: column; }
-  .preset-scenario-grid { grid-template-columns: repeat(2, 1fr); }
-  .phone-frame-wrapper { max-width: 280px; margin: 0 auto; }
+  .version-badge {
+    display: none !important;
+  }
+  .nav-tabs {
+    position: fixed !important;
+    bottom: 12px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1000 !important;
+    background: rgba(15, 17, 28, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.9) !important;
+  }
+  .app-view.active {
+    padding-bottom: 86px !important; /* room for the fixed pill nav so it never overlaps the stage/player */
+  }
+  .studio-grid {
+    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .preset-scenario-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .phone-frame-wrapper {
+    max-width: 280px !important;
+    margin: 0 auto !important;
+  }
   
   .step-wizard-tabs {
-    overflow-x: auto;
-    white-space: nowrap;
-    width: 100%;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
   }
   .step-tab {
-    flex: 0 0 auto;
+    flex: 0 0 auto !important;
   }
 }

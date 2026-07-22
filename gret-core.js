@@ -26,8 +26,19 @@ class GretContainer {
       zipBlob = await this._attemptPack(cardData, imageMaxDimension, imageQuality);
     }
 
-    // Force application/octet-stream to prevent mobile browsers from treating it as a standard zip folder
-    const finalBlob = new Blob([zipBlob], { type: "application/octet-stream" });
+    // Convert zipBlob to ArrayBuffer to prepend custom GRET header
+    const zipArrayBuffer = await zipBlob.arrayBuffer();
+    const zipBytes = new Uint8Array(zipArrayBuffer);
+    
+    // Header: "GRET" signature (4 bytes)
+    const headerBytes = new Uint8Array([71, 82, 69, 84]); // 'G', 'R', 'E', 'T'
+    
+    const finalBytes = new Uint8Array(headerBytes.length + zipBytes.length);
+    finalBytes.set(headerBytes, 0);
+    finalBytes.set(zipBytes, headerBytes.length);
+
+    // Create the obfuscated Blob with application/octet-stream to bypass zip-sniffers
+    const finalBlob = new Blob([finalBytes], { type: "application/octet-stream" });
 
     const sizeMB = (finalBlob.size / (1024 * 1024)).toFixed(2);
     return { blob: finalBlob, sizeMB: parseFloat(sizeMB) };
@@ -242,7 +253,20 @@ class GretContainer {
       throw new Error("JSZip library is required to unpack .gret containers.");
     }
 
-    const zip = await JSZip.loadAsync(gretFile);
+    const fileArrayBuffer = await gretFile.arrayBuffer();
+    const fileBytes = new Uint8Array(fileArrayBuffer);
+
+    // Check if the file starts with our custom "GRET" header
+    let zipBytes;
+    if (fileBytes[0] === 71 && fileBytes[1] === 82 && fileBytes[2] === 69 && fileBytes[3] === 84) {
+      // Strip off the 4-byte "GRET" header to recover the original zip data
+      zipBytes = fileBytes.subarray(4);
+    } else {
+      // Fallback for older files that don't have the custom header
+      zipBytes = fileBytes;
+    }
+
+    const zip = await JSZip.loadAsync(zipBytes);
     const manifestFile = zip.file("manifest.json");
     if (!manifestFile) {
       throw new Error("Invalid .gret file: manifest.json missing in archive.");
